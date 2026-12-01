@@ -97,6 +97,25 @@
                     right: 10px;
                 }
 
+                .pagination {
+                    width: 100%;
+                    height: 15px;
+                    position: absolute;
+                    bottom: 3px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    column-gap: 7px;
+
+                    .bullet {
+                        width: 15px;
+                        height: 15px;
+                        border-radius: 100%;
+                        background-color: white;
+                        cursor: pointer;
+                    }
+                }
+
             }
 
 
@@ -108,7 +127,8 @@
 <body>
     <div class="container">
         <h1>Welcome to The Slider!</h1>
-        <p>click on the prev and next button by mouse or press on right and left arrow on keyboard to go the previous or next item ...</p>
+        <p>click on the prev and next button by mouse or press on right and left arrow on keyboard to go the previous or
+            next item ...</p>
         <div class="slider">
             <div class="slides">
                 <div class="slide"><img src="images/slider-1.jpg" alt=""></div>
@@ -128,10 +148,11 @@
         let slides = document.querySelectorAll(".slide");
         let prev = document.querySelector(".prev");
         let next = document.querySelector(".next");
+        let pagination = document.querySelector(".pagination")
 
         function moveSlider(counter) {
             slides.forEach((slide) => {
-                slide.style.translate = `${-1000 * counter}px 0`;
+                slide.style.translate = `${-slide.offsetWidth * counter}px 0`;
             });
         }
 
@@ -149,20 +170,31 @@
         }
         isDisabled()
 
+        const whichBullet = () => {
+            let bullets = document.querySelectorAll(".bullet")
+            bullets.forEach((bullet, i) => {
+                bullet.style.backgroundColor = i === counter ? 'red' : 'white';
+            });
+        }
+
+        const action = () => {
+            moveSlider(counter);
+            isDisabled()
+            whichBullet();
+        }
+
         // Movement By Mouse Click
         prev.addEventListener("click", () => {
             if (counter > 0) {
                 counter--;
-                moveSlider(counter);
-                isDisabled()
+                action()
             }
         });
 
         next.addEventListener("click", () => {
             if (counter < slides.length - 1) {
                 counter++;
-                moveSlider(counter);
-                isDisabled()
+                action()
             }
         });
 
@@ -172,18 +204,47 @@
             if (e.key == "ArrowLeft") {
                 if (counter > 0) {
                     counter--;
-                    moveSlider(counter);
-                    isDisabled();
+                    action()
                 }
             }
             else if (e.key == "ArrowRight") {
                 if (counter < slides.length - 1) {
                     counter++;
-                    moveSlider(counter);
-                    isDisabled();
+                    action()
                 }
             }
         });
+
+        // Movement By Pagination
+        const createBullet = () => {
+            slides.forEach((element, index) => {
+                pagination.insertAdjacentHTML(
+                    "beforeend",
+                    `<div class="bullet" data-id="${index}" onclick="((index) => {
+                        counter = index;
+                        moveSlider(counter);
+                        isDisabled();
+                        whichBullet();
+                    })(${index})"></div>`
+                );
+            });
+
+        };
+        createBullet()
+        whichBullet();
+
+        const ClickOnBullet = () => {
+            counter
+        }
+
+        setInterval(() => {
+            if (counter === 3) {
+                counter = 0;
+            } else {
+                counter++;
+            }
+            action()
+        }, 5000)
 
 
     </script>
